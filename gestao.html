@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Gestão Educacional</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  body { font-family: Arial, sans-serif; background:#f0f4f8; margin:0; padding:20px; }
+  h1 { text-align:center; color:#1e3a8a; }
+  .saldo { font-size:24px; font-weight:bold; margin:10px 0; text-align:center; }
+  .status { font-size:18px; margin-bottom:20px; text-align:center; }
+  button { width:45%; padding:15px; margin:5px; font-size:18px; border:none; border-radius:10px; color:white; cursor:pointer; }
+  .win { background:#10b981; }
+  .loss { background:#ef4444; }
+  table { width:100%; border-collapse:collapse; margin-top:20px; }
+  th, td { border:1px solid #ccc; padding:8px; text-align:center; }
+  th { background:#1e3a8a; color:white; }
+</style>
+</head>
+<body>
+
+<h1>Gestão Educacional</h1>
+<div class="saldo" id="saldo">Saldo: 1000</div>
+<div class="status" id="status">Status: EM ANDAMENTO</div>
+<div style="text-align:center;">
+  <button class="win" onclick="registrar('WIN')">WIN</button>
+  <button class="loss" onclick="registrar('LOSS')">LOSS</button>
+</div>
+
+<table id="historico">
+  <tr>
+    <th>Dia</th>
+    <th>Tipo</th>
+    <th>Valor</th>
+    <th>Saldo</th>
+  </tr>
+</table>
+
+<script>
+let bancaInicial = 1000;
+let saldo = bancaInicial;
+let porcentagemEntrada = 5;
+let meta = bancaInicial * 0.1;
+let stop = bancaInicial * -0.1;
+let historico = [];
+let diaAtual = 1;
+
+function atualizarTela() {
+  document.getElementById('saldo').innerText = 'Saldo: ' + saldo.toFixed(2);
+  let statusText = 'EM ANDAMENTO';
+  if(saldo >= bancaInicial + meta) statusText = 'META BATIDA';
+  if(saldo <= bancaInicial + stop) statusText = 'STOP';
+  document.getElementById('status').innerText = 'Status: ' + statusText;
+
+  let table = document.getElementById('historico');
+  table.innerHTML = '<tr><th>Dia</th><th>Tipo</th><th>Valor</th><th>Saldo</th></tr>';
+  historico.forEach(row => {
+    let tr = table.insertRow();
+    tr.insertCell(0).innerText = row.dia;
+    tr.insertCell(1).innerText = row.tipo;
+    tr.insertCell(2).innerText = row.valor.toFixed(2);
+    tr.insertCell(3).innerText = row.saldo.toFixed(2);
+  });
+}
+
+function registrar(tipo) {
+  if(diaAtual > 30){
+    alert('Chegou ao Dia 30 do mês!');
+    return;
+  }
+  let valor = saldo * (porcentagemEntrada/100);
+  if(tipo==='LOSS') valor = -valor;
+  saldo += valor;
+  historico.push({dia: diaAtual, tipo: tipo, valor: valor, saldo: saldo});
+  diaAtual++;
+  atualizarTela();
+}
+
+atualizarTela();
+</script>
+
+</body>
+</html>
